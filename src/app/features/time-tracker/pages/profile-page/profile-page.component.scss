@@ -1,0 +1,33 @@
+.profile {
+  padding: 2rem 1.5rem;
+  max-width: 32rem;
+  margin: 0 auto;
+
+  &__title {
+    margin: 0 0 1.5rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #111827;
+  }
+
+  &__avatar {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+    margin-bottom: 1rem;
+  }
+
+  &__name {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+}

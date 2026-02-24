@@ -1,0 +1,10 @@
+@if (open()) {
+  <div class="confirm-backdrop" (click)="cancel.emit()" role="presentation"></div>
+  <div class="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" (click)="$event.stopPropagation()">
+    <p id="confirm-title" class="confirm-dialog__title">{{ title() }}</p>
+    <div class="confirm-dialog__actions">
+      <button type="button" class="btn btn--secondary" (click)="cancel.emit()">Cancel</button>
+      <button type="button" class="btn btn--danger" (click)="confirm.emit()">Delete</button>
+    </div>
+  </div>
+}

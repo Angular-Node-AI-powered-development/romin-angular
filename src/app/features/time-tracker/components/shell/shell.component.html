@@ -1,0 +1,25 @@
+<aside class="sidebar">
+  <div class="sidebar__logo" aria-hidden="true"></div>
+  <nav class="sidebar__nav">
+    <a
+      routerLink="/"
+      routerLinkActive="sidebar__nav-item--active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      class="sidebar__nav-item"
+      aria-label="Time Tracker"
+    >
+      <span class="sidebar__nav-icon" aria-hidden="true"></span>
+    </a>
+  </nav>
+  <a
+    routerLink="/profile"
+    routerLinkActive="sidebar__avatar--active"
+    class="sidebar__avatar"
+    aria-label="Profile"
+  >
+    <span class="sidebar__avatar-img" aria-hidden="true"></span>
+  </a>
+</aside>
+<main class="main">
+  <router-outlet />
+</main>

@@ -1,0 +1,126 @@
+@if (open()) {
+  <div class="modal-backdrop" (click)="onClose()" role="presentation"></div>
+  <div class="modal" role="dialog" aria-labelledby="add-entry-title" aria-modal="true">
+    <div class="modal__header">
+      <h2 id="add-entry-title" class="modal__title">Add Entry</h2>
+      <button
+        type="button"
+        class="modal__close"
+        aria-label="Close"
+        (click)="onClose()"
+      >
+        ×
+      </button>
+    </div>
+    <form (ngSubmit)="onSubmit()" class="modal__form">
+      <div class="field">
+        <label for="add-desc" class="field__label" [class.field__label--error]="descriptionError()">
+          Description
+        </label>
+        <input
+          id="add-desc"
+          type="text"
+          class="field__input"
+          [class.field__input--error]="descriptionError()"
+          formControlName="description"
+          placeholder="Description"
+        />
+        @if (descriptionError()) {
+          <p class="field__error" role="alert">
+            <span class="field__error-icon" aria-hidden="true"></span>
+            {{ descriptionError() }}
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="add-project-task" class="field__label" [class.field__label--error]="projectTaskError()">
+          Project : Task
+        </label>
+        <select
+          id="add-project-task"
+          class="field__input field__select"
+          [class.field__input--error]="projectTaskError()"
+          formControlName="projectTask"
+          aria-describedby="project-task-error"
+        >
+          <option value="">Select a task</option>
+          @for (opt of projectTaskOptions; track opt) {
+            <option [value]="opt">{{ opt }}</option>
+          }
+        </select>
+        @if (projectTaskError()) {
+          <p id="project-task-error" class="field__error" role="alert">
+            <span class="field__error-icon" aria-hidden="true"></span>
+            {{ projectTaskError() }}
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="add-feature" class="field__label" [class.field__label--error]="featureError()">
+          Feature
+        </label>
+        <select
+          id="add-feature"
+          class="field__input field__select"
+          [class.field__input--error]="featureError()"
+          formControlName="feature"
+        >
+          <option value="">Select feature</option>
+          @for (opt of featureOptions; track opt) {
+            <option [value]="opt">{{ opt }}</option>
+          }
+        </select>
+        @if (featureError()) {
+          <p class="field__error" role="alert">
+            <span class="field__error-icon" aria-hidden="true"></span>
+            {{ featureError() }}
+          </p>
+        }
+      </div>
+
+      <div class="field field--row">
+        <label for="add-billable" class="field__label">Billable</label>
+        <input
+          id="add-billable"
+          type="checkbox"
+          class="field__checkbox"
+          formControlName="billable"
+        />
+      </div>
+
+      <div class="field">
+        <span class="field__label" [class.field__label--error]="timeError()">Time</span>
+        <div class="field__time-row">
+          <input
+            type="time"
+            class="field__input field__time"
+            [class.field__input--error]="timeError()"
+            formControlName="startTime"
+          />
+          <span class="field__time-sep">–</span>
+          <input
+            type="time"
+            class="field__input field__time"
+            [class.field__input--error]="timeError()"
+            formControlName="endTime"
+          />
+        </div>
+        @if (timeError()) {
+          <p class="field__error" role="alert">
+            <span class="field__error-icon" aria-hidden="true"></span>
+            {{ timeError() }}
+          </p>
+        }
+      </div>
+
+      <div class="modal__actions">
+        <button type="button" class="btn btn--secondary" (click)="onClose()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+    </form>
+  </div>
+}

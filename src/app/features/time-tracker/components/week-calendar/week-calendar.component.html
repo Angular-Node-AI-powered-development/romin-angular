@@ -1,0 +1,69 @@
+<div class="week-calendar" #grid (pointerdown)="onGridPointerDown($event)">
+  <div class="week-calendar__header">
+    <div class="week-calendar__time-col"></div>
+    @for (day of weekDays(); track day.toISOString()) {
+      <div class="week-calendar__day-col">
+        {{ day | date:'EEE d MMM' }}
+      </div>
+    }
+  </div>
+  <div class="week-calendar__body">
+    <div class="week-calendar__time">
+      @for (slot of timeSlots(); track slot) {
+        <div class="week-calendar__time-slot">{{ slot }}</div>
+      }
+    </div>
+    <div class="week-calendar__grid-wrap">
+      <div class="week-calendar__grid">
+        @for (day of weekDays(); track day.toISOString(); let di = $index) {
+          @for (slot of timeSlots(); track slot; let si = $index) {
+            <div
+              class="week-calendar__cell"
+              [class.week-calendar__cell--drop]="dropTarget()?.dayIndex === di && dropTarget()?.slotIndex === si"
+            ></div>
+          }
+        }
+      </div>
+      @if (currentTimeOffset() !== null) {
+        <div
+          class="week-calendar__now-line"
+          [style.top.px]="currentTimeOffset() ?? 0"
+        ></div>
+      }
+      @for (bl of blockLayouts(); track bl.entry.id) {
+        <div
+          class="week-block"
+          [class.week-block--dragging]="isDragging(bl.entry.id)"
+          [style.left.%]="bl.leftPct"
+          [style.width.%]="bl.widthPct"
+          [style.top.px]="bl.topPx"
+          [style.height.px]="bl.heightPx"
+          (pointerdown)="onBlockPointerDown($event, bl.entry.id)"
+          (click)="onEntryClick(bl.entry.id, $event)"
+        >
+          <div
+            class="week-block__resize week-block__resize--top"
+            (pointerdown)="onBlockResizePointerDown($event, bl.entry.id, 'top')"
+          ></div>
+          <div class="week-block__content">
+            <span class="week-block__title">{{ bl.entry.description }}</span>
+            <span class="week-block__meta">{{ bl.entry.durationMinutes }} min</span>
+          </div>
+          <div
+            class="week-block__resize week-block__resize--bottom"
+            (pointerdown)="onBlockResizePointerDown($event, bl.entry.id, 'bottom')"
+          ></div>
+        </div>
+      }
+    </div>
+    @if (getDrawRect(); as rect) {
+      <div
+        class="week-calendar__draw-preview"
+        [style.top.px]="rect.top"
+        [style.left.px]="rect.left"
+        [style.width.px]="rect.width"
+        [style.height.px]="rect.height"
+      ></div>
+    }
+  </div>
+</div>

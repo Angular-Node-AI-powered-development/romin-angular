@@ -1,0 +1,31 @@
+@if (open() && entry()) {
+  <div class="detail-backdrop" (click)="onBackdropClick()" role="presentation"></div>
+  <div class="detail-modal" role="dialog" aria-labelledby="entry-detail-title" (click)="$event.stopPropagation()">
+    <div class="detail-modal__header">
+      <h2 id="entry-detail-title" class="detail-modal__title">{{ entry()!.description }}</h2>
+      <button
+        type="button"
+        class="detail-modal__kebab"
+        aria-label="Menu"
+        aria-haspopup="true"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="toggleMenu()"
+      >
+        ⋮
+      </button>
+      @if (menuOpen()) {
+        <div class="detail-modal__menu" role="menu">
+          <button type="button" role="menuitem" class="detail-modal__menu-item" (click)="onEdit()">Edit</button>
+          <button type="button" role="menuitem" class="detail-modal__menu-item" (click)="onDuplicate()">Duplicate</button>
+          <button type="button" role="menuitem" class="detail-modal__menu-item detail-modal__menu-item--danger" (click)="onDeleteEntry()">Delete Entry</button>
+        </div>
+      }
+    </div>
+    <div class="detail-modal__body">
+      <p class="detail-modal__meta">{{ entry()!.projectTask }}</p>
+      <p class="detail-modal__time">{{ formatTimeRange(entry()!) }}</p>
+      <p class="detail-modal__date">{{ entry()!.start | date:'fullDate' }}</p>
+      <div class="detail-modal__avatar" aria-hidden="true"></div>
+    </div>
+  </div>
+}

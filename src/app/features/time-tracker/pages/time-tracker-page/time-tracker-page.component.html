@@ -1,0 +1,169 @@
+<div class="time-tracker">
+  <header class="header">
+    <h1 class="header__title">Time tracking</h1>
+
+    <div class="header__segment">
+      <button
+        type="button"
+        class="segment-btn"
+        [class.segment-btn--active]="viewMode() === 'logged'"
+        [class.segment-btn--inactive]="viewMode() !== 'logged'"
+        (click)="setViewMode('logged')"
+      >
+        Logged
+      </button>
+      <button
+        type="button"
+        class="segment-btn"
+        [class.segment-btn--active]="viewMode() === 'calendar'"
+        [class.segment-btn--inactive]="viewMode() !== 'calendar'"
+        (click)="setViewMode('calendar')"
+      >
+        Calendar
+      </button>
+    </div>
+
+    <div class="header__weeks-log">
+      <span class="header__weeks-log-label">Week's log</span>
+      <span class="header__weeks-log-value">{{ weeksLogTotal() }} hrs</span>
+    </div>
+
+    <div class="header__week-nav">
+      <button type="button" class="header__nav-arrow" (click)="prevWeek()" aria-label="Previous week">
+        ‹
+      </button>
+      <div class="header__day-circles">
+        @for (day of weekDays(); track day.toISOString()) {
+          <button
+            type="button"
+            class="day-circle"
+            [class.day-circle--selected]="isSelected(day)"
+            [class.day-circle--inactive]="!isSelected(day) && !isToday(day)"
+            [attr.aria-label]="day | date:'fullDate'"
+            (click)="selectDay(day)"
+          >
+            {{ day | date:'EEE' | slice:0:1 }}
+          </button>
+        }
+      </div>
+      <button type="button" class="header__nav-arrow" (click)="nextWeek()" aria-label="Next week">
+        ›
+      </button>
+    </div>
+
+    <div class="header__date-picker-wrap">
+      <label for="date-picker" class="header__date-picker-label">Date</label>
+      <input
+        id="date-picker"
+        type="date"
+        class="header__date-picker"
+        [value]="selectedDate()"
+        (input)="onDatePickerChange($any($event.target).value)"
+      />
+    </div>
+
+    <div class="header__content-row">
+      <div class="header__today">
+        <span class="header__today-label">Today</span>
+        <span class="header__today-time">{{ selectedDateObj() | date:'shortTime' }}</span>
+      </div>
+      <div class="header__day-week">
+        <span class="header__day-week-label">Day / Week</span>
+        <span class="header__day-week-hrs">{{ dayWeekHours() }} hrs</span>
+      </div>
+      <div class="header__project-tasks">
+        <span class="header__project-tasks-label">Project tasks</span>
+        <select class="header__project-tasks-select" aria-label="Project tasks">
+          <option value="">—</option>
+          @for (opt of projectTaskOptions; track opt) {
+            <option [value]="opt">{{ opt }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+    @if (viewMode() === 'calendar') {
+      <div class="content__calendar-wrap">
+        <button type="button" class="content__add-btn" (click)="openAddEntry()" aria-label="Add entry">
+          +
+        </button>
+        <app-week-calendar
+          [weekStart]="weekStart()"
+          [entries]="weekEntries()"
+          (entryMoved)="onEntryMoved($event)"
+          (entryResized)="onEntryResized($event)"
+          (drawComplete)="onDrawComplete($event)"
+          (entryClicked)="onEntryClicked($event)"
+        />
+      </div>
+    } @else {
+      <div class="content__list">
+        <div class="content__list-toolbar">
+          <span class="content__list-total">Total: {{ listTotalHours() }} hrs</span>
+        </div>
+        <table class="content__list-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Duration</th>
+              <th>Task</th>
+              <th>Project</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of listEntriesSorted(); track entry.id) {
+              <tr>
+                <td>{{ entry.start | date:'shortDate' }}</td>
+                <td>{{ entry.durationMinutes }} min</td>
+                <td>{{ entry.description }}</td>
+                <td>{{ entry.projectTask }}</td>
+                <td class="content__list-actions">
+                  <button type="button" class="content__list-btn" aria-label="Edit" (click)="onEntryClicked(entry.id)">✎</button>
+                  <button type="button" class="content__list-btn content__list-btn--danger" aria-label="Delete" (click)="onListDelete(entry)">⌫</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (weekEntries().length === 0) {
+          <p class="content__list-empty">No entries for this week.</p>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<app-add-entry-modal
+  [open]="showAddEntry()"
+  [prefilledDate]="addEntryPrefill()?.dateIso ?? null"
+  [prefilledTime]="addEntryPrefill() ? { start: addEntryPrefill()!.startTime, end: addEntryPrefill()!.endTime } : null"
+  (save)="onAddEntrySaved($event)"
+  (cancel)="closeAddEntry()"
+/>
+
+<app-entry-detail-modal
+  [open]="showDetailModal()"
+  [entry]="selectedEntryForDetail()"
+  (close)="closeDetailModal()"
+  (edit)="onDetailEdit($event)"
+  (duplicate)="onDetailDuplicate($event)"
+  (delete)="onDetailDelete($event)"
+/>
+
+<app-edit-entry-modal
+  [open]="showEditModal()"
+  [entry]="entryToEdit()"
+  (save)="onEditSave($event)"
+  (cancel)="closeEditModal()"
+  (delete)="onEditDelete($event)"
+/>
+
+<app-confirm-dialog
+  [open]="showConfirmDelete()"
+  title="Delete 1 time entry?"
+  (confirm)="onConfirmDelete()"
+  (cancel)="onCancelConfirm()"
+/>
